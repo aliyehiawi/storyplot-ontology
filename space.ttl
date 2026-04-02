@@ -1,0 +1,65 @@
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rcc: <https://purl.org/region/rcc8/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sp: <https://w3id.org/storyplot/space#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sp: a owl:Ontology ;
+    rdfs:label "Story plot space module"@en ;
+    rdfs:comment "General spatial relations for plot modelling. This module enriches the provided RCC8 ontology with a more narrative-friendly vocabulary."@en ;
+    dct:title "Story plot space module"@en ;
+    dct:created "2026-04-01"^^xsd:date ;
+    dct:creator az:me ;
+    owl:imports <./rcc.ttl> .
+
+sp:PlaceRegion a owl:Class ;
+    owl:equivalentClass rcc:Region ;
+    rdfs:label "place region"@en ;
+    rdfs:comment "A region interpreted as a place relevant for a story world."@en .
+
+sp:subplaceOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf sp:containsPlace ;
+    rdfs:label "subplace of"@en ;
+    rdfs:comment "A generic proper inclusion relation between places, used for settlements in realms, rooms in halls, clearings in forests, and similar containment patterns."@en ;
+    rdfs:subPropertyOf rcc:ntpp .
+
+sp:containsPlace a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf sp:subplaceOf ;
+    rdfs:label "contains place"@en ;
+    rdfs:comment "Inverse of subplaceOf."@en ;
+    rdfs:subPropertyOf rcc:ntppi .
+
+sp:borderSubplaceOf a owl:ObjectProperty ;
+    owl:inverseOf sp:hasBorderSubplace ;
+    rdfs:label "border subplace of"@en ;
+    rdfs:comment "A place included in another one while touching its boundary."@en ;
+    rdfs:subPropertyOf rcc:tpp .
+
+sp:hasBorderSubplace a owl:ObjectProperty ;
+    owl:inverseOf sp:borderSubplaceOf ;
+    rdfs:label "has border subplace"@en ;
+    rdfs:comment "Inverse of borderSubplaceOf."@en ;
+    rdfs:subPropertyOf rcc:tppi .
+
+sp:adjacentTo a owl:ObjectProperty, owl:SymmetricProperty ;
+    owl:equivalentProperty rcc:ec ;
+    rdfs:label "adjacent to"@en ;
+    rdfs:comment "Two places that touch at the boundary without overlapping interiors."@en .
+
+sp:overlapsPlace a owl:ObjectProperty, owl:SymmetricProperty ;
+    owl:equivalentProperty rcc:po ;
+    rdfs:label "overlaps place"@en ;
+    rdfs:comment "Two places that partially overlap."@en .
+
+sp:sameExtentAs a owl:ObjectProperty, owl:SymmetricProperty, owl:TransitiveProperty ;
+    owl:equivalentProperty rcc:eq ;
+    rdfs:label "same extent as"@en ;
+    rdfs:comment "Two place descriptions that denote the same region."@en .
+
+sp:disconnectedFrom a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ;
+    owl:equivalentProperty rcc:dc ;
+    rdfs:label "disconnected from"@en ;
+    rdfs:comment "Two places that are spatially disconnected."@en .

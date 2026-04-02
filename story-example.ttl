@@ -1,0 +1,340 @@
+@prefix evt: <https://w3id.org/storyplot/event#> .
+@prefix ex: <https://w3id.org/storyplot/example#> .
+@prefix fo: <http://purl.org/family/> .
+@prefix loc: <https://w3id.org/storyplot/social#> .
+@prefix meo: <http://purl.org/meo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pl: <https://w3id.org/storyplot/place#> .
+@prefix plt: <https://w3id.org/storyplot/plot#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sp: <https://w3id.org/storyplot/space#> .
+@prefix tp: <https://w3id.org/storyplot/time#> .
+
+ex: a owl:Ontology ;
+    rdfs:label "Example data for the story plot ontology"@en ;
+    rdfs:comment "A compact example based on the Narn that instantiates the social, place, time, event and plot modules."@en ;
+    owl:imports <./plot.ttl>, <./event.ttl>, <./time.ttl>, <./place.ttl>, <./space.ttl>, <./social.ttl>, <./fo.ttl>, <./meo.ttl>, <./rcc.ttl> .
+
+### Characters
+ex:hurin a meo:Adan, fo:Male ;
+    rdfs:label "Húrin"@en ;
+    fo:isMarriedTo ex:morwen ;
+    fo:isTheFatherOf ex:turin, ex:nienor .
+
+ex:morwen a meo:Adan, fo:Female ;
+    rdfs:label "Morwen"@en ;
+    fo:isTheMotherOf ex:turin, ex:nienor .
+
+ex:turin a meo:Adan, fo:Male, loc:Ward, loc:HostilePairMember ;
+    rdfs:label "Túrin"@en ;
+    fo:isAChildOf ex:hurin, ex:morwen ;
+    loc:memberOf ex:courtOfDoriath ;
+    loc:hasFosterParent ex:thingol ;
+    loc:hasGuardian ex:thingol ;
+    loc:allyOf ex:beleg ;
+    loc:enemyOf ex:glaurung .
+
+ex:nienor a meo:Adan, fo:Female ;
+    rdfs:label "Nienor"@en ;
+    fo:isAChildOf ex:hurin, ex:morwen .
+
+ex:thingol a meo:Elda, fo:Male ;
+    rdfs:label "Thingol"@en ;
+    loc:hasCourt ex:courtOfDoriath ;
+    loc:leaderOf ex:courtOfDoriath ;
+    loc:isServedBy ex:beleg ;
+    loc:commands ex:turin, ex:beleg ;
+    loc:isGuardianOf ex:turin ;
+    loc:isFosterParentOf ex:turin .
+
+ex:beleg a meo:Elda, fo:Male, loc:Retainer ;
+    rdfs:label "Beleg"@en ;
+    loc:memberOf ex:courtOfDoriath ;
+    loc:serves ex:thingol ;
+    loc:companionOf ex:turin .
+
+ex:glaurung a meo:Lócë ;
+    rdfs:label "Glaurung"@en .
+
+### Groups
+ex:courtOfDoriath a loc:SocialGroup ;
+    rdfs:label "Court of Doriath"@en ;
+    loc:isCourtOf ex:thingol ;
+    loc:hasMember ex:beleg, ex:turin ;
+    loc:hasLeader ex:thingol .
+
+ex:kingRole a loc:Role ;
+    rdfs:label "King (role example)"@en .
+
+### Places
+ex:beleriand a sp:PlaceRegion ;
+    rdfs:label "Beleriand (region example)"@en .
+
+ex:dorLomin a pl:Realm ;
+    rdfs:label "Dor-lómin"@en ;
+    sp:disconnectedFrom ex:doriath, ex:nargothrond .
+
+ex:doriath a pl:Realm, pl:AdministrativePlace ;
+    rdfs:label "Doriath"@en ;
+    sp:subplaceOf ex:beleriand ;
+    sp:disconnectedFrom ex:nargothrond ;
+    sp:adjacentTo ex:brethil ;
+    sp:containsPlace ex:menegroth ;
+    sp:hasBorderSubplace ex:westernMarchesOfDoriath .
+
+ex:menegroth a pl:Stronghold, pl:BuiltPlace, pl:NestedPlace ;
+    rdfs:label "Menegroth"@en ;
+    sp:subplaceOf ex:doriath .
+
+ex:nargothrond a pl:Stronghold ;
+    rdfs:label "Nargothrond"@en .
+
+ex:brethil a pl:Forest, pl:NaturalPlace, pl:Borderland ;
+    rdfs:label "Brethil"@en ;
+    sp:subplaceOf ex:beleriand ;
+    sp:adjacentTo ex:doriath ;
+    sp:containsPlace ex:cabedEnAras, ex:ephelBrandir .
+
+ex:cabedEnAras a pl:Crossing ;
+    rdfs:label "Cabed-en-Aras"@en ;
+    sp:subplaceOf ex:brethil .
+
+ex:ephelBrandir a pl:Settlement ;
+    rdfs:label "Ephel Brandir"@en ;
+    sp:subplaceOf ex:brethil .
+
+ex:teiglin a pl:River ;
+    rdfs:label "Teiglin"@en ;
+    sp:adjacentTo ex:brethil .
+
+ex:kingdomOfDoriath a pl:Realm ;
+    rdfs:label "Kingdom of Doriath (alias)"@en ;
+    sp:sameExtentAs ex:doriath .
+
+ex:frontierOfDoriath a pl:Place ;
+    rdfs:label "Frontier of Doriath (example)"@en ;
+    sp:overlapsPlace ex:doriath .
+
+ex:westernMarchesOfDoriath a pl:Place ;
+    rdfs:label "Western Marches of Doriath"@en ;
+    sp:borderSubplaceOf ex:doriath .
+
+### Items
+ex:gurthang a evt:Weapon ;
+    rdfs:label "Gurthang"@en ;
+    evt:isUsedIn ex:slayingOfGlaurung, ex:deathOfTurin .
+
+ex:messageToMorwen a evt:Item ;
+    rdfs:label "Message to Morwen (example)"@en .
+
+### Time intervals
+ex:tMarriage a tp:TemporalInterval ; rdfs:label "interval of the marriage of Húrin and Morwen"@en ; tp:before ex:tBirthTurin .
+ex:tBirthTurin a tp:TemporalInterval ; rdfs:label "interval of the birth of Túrin"@en ; tp:after ex:tMarriage .
+ex:tJourneyDoriath a tp:TemporalInterval ; rdfs:label "interval of Túrin's journey to Doriath"@en ; tp:after ex:tBirthTurin .
+ex:tResidenceDoriath a tp:TemporalInterval ; rdfs:label "interval of Túrin's residence in Doriath"@en ; tp:after ex:tJourneyDoriath .
+ex:tNargothrond a tp:TemporalInterval ; rdfs:label "interval of Túrin's time at Nargothrond"@en ; tp:after ex:tResidenceDoriath .
+ex:tSlayGlaurung a tp:TemporalInterval ; rdfs:label "interval of the slaying of Glaurung"@en ; tp:after ex:tNargothrond .
+ex:tDeathTurin a tp:TemporalInterval ; rdfs:label "interval of the death of Túrin"@en ; tp:after ex:tSlayGlaurung .
+
+ex:tCouncilMenegroth a tp:TemporalInterval ;
+    rdfs:label "interval of a council in Menegroth"@en ;
+    tp:meets ex:tBattleBrethil .
+
+ex:tBattleBrethil a tp:TemporalInterval ;
+    rdfs:label "interval of a skirmish in Brethil"@en ;
+    tp:metBy ex:tCouncilMenegroth ;
+    tp:contains ex:tAmbushAtCabed .
+
+ex:tAmbushAtCabed a tp:TemporalInterval ;
+    rdfs:label "interval of an ambush at Cabed-en-Aras"@en ;
+    tp:during ex:tBattleBrethil .
+
+ex:tCouncilNargothrond a tp:TemporalInterval ;
+    rdfs:label "interval of a council at Nargothrond"@en ;
+    tp:during ex:tNargothrond .
+
+ex:tInDoriathOverlap a tp:TemporalInterval ;
+    rdfs:label "interval of Túrin being in Doriath (overlap example)"@en ;
+    tp:overlaps ex:tInNargothrondOverlap .
+
+ex:tInNargothrondOverlap a tp:TemporalInterval ;
+    rdfs:label "interval of Túrin being in Nargothrond (overlap example)"@en ;
+    tp:overlappedBy ex:tInDoriathOverlap .
+
+ex:tMessage a tp:TemporalInterval ;
+    rdfs:label "interval of sending a message (example)"@en .
+
+ex:tLongExample a tp:TemporalInterval ;
+    rdfs:label "long interval (example)"@en ;
+    tp:startedBy ex:tStartPart ;
+    tp:finishedBy ex:tEndPart .
+
+ex:tStartPart a tp:TemporalInterval ;
+    rdfs:label "starting subinterval (example)"@en ;
+    tp:starts ex:tLongExample .
+
+ex:tEndPart a tp:TemporalInterval ;
+    rdfs:label "ending subinterval (example)"@en ;
+    tp:finishes ex:tLongExample .
+
+ex:tSimA a tp:TemporalInterval ;
+    rdfs:label "simultaneous interval A (example)"@en ;
+    tp:simultaneousWith ex:tSimB .
+
+ex:tSimB a tp:TemporalInterval ;
+    rdfs:label "simultaneous interval B (example)"@en ;
+    tp:simultaneousWith ex:tSimA .
+
+### Events
+ex:marriageOfHurinAndMorwen a evt:MarriageEvent ;
+    rdfs:label "Marriage of Húrin and Morwen"@en ;
+    evt:participant ex:hurin, ex:morwen ;
+    evt:occursAt ex:dorLomin ;
+    evt:hasTimeExtent ex:tMarriage ;
+    evt:beforeEvent ex:birthOfTurin .
+
+ex:birthOfTurin a evt:BirthEvent ;
+    rdfs:label "Birth of Túrin"@en ;
+    evt:hasChild ex:turin ;
+    evt:hasParent ex:hurin, ex:morwen ;
+    evt:participant ex:turin, ex:hurin, ex:morwen ;
+    evt:occursAt ex:dorLomin ;
+    evt:hasTimeExtent ex:tBirthTurin ;
+    evt:afterEvent ex:marriageOfHurinAndMorwen ;
+    evt:beforeEvent ex:journeyToDoriath .
+
+ex:journeyToDoriath a evt:TravelEvent ;
+    rdfs:label "Journey of Túrin to Doriath"@en ;
+    evt:hasAgent ex:turin ;
+    evt:participant ex:turin ;
+    evt:hasOrigin ex:dorLomin ;
+    evt:hasDestination ex:doriath ;
+    evt:occursAt ex:doriath ;
+    evt:hasTimeExtent ex:tJourneyDoriath ;
+    evt:beforeEvent ex:residenceInDoriath .
+
+ex:residenceInDoriath a evt:ResidenceEvent ;
+    rdfs:label "Residence of Túrin in Doriath"@en ;
+    evt:participant ex:turin, ex:thingol, ex:beleg ;
+    evt:occursAt ex:menegroth ;
+    evt:hasTimeExtent ex:tResidenceDoriath ;
+    evt:beforeEvent ex:ruleAtNargothrond .
+
+ex:ruleAtNargothrond a evt:CompositeEvent ;
+    rdfs:label "Túrin at Nargothrond"@en ;
+    evt:participant ex:turin ;
+    evt:occursAt ex:nargothrond ;
+    evt:hasTimeExtent ex:tNargothrond ;
+    evt:beforeEvent ex:slayingOfGlaurung .
+
+ex:slayingOfGlaurung a evt:KillingEvent ;
+    rdfs:label "Slaying of Glaurung"@en ;
+    evt:hasAgent ex:turin ;
+    evt:hasPatient ex:glaurung ;
+    evt:hasDeceased ex:glaurung ;
+    evt:participant ex:turin, ex:glaurung ;
+    evt:usesItem ex:gurthang ;
+    evt:occursAt ex:cabedEnAras ;
+    evt:hasTimeExtent ex:tSlayGlaurung ;
+    evt:beforeEvent ex:deathOfTurin .
+
+ex:deathOfTurin a evt:DeathEvent, evt:Action ;
+    rdfs:label "Death of Túrin"@en ;
+    evt:hasAgent ex:turin ;
+    evt:hasDeceased ex:turin ;
+    evt:participant ex:turin ;
+    evt:usesItem ex:gurthang ;
+    evt:occursAt ex:cabedEnAras ;
+    evt:hasTimeExtent ex:tDeathTurin .
+
+ex:messageSentToMorwen a evt:Event ;
+    rdfs:label "Message sent to Morwen (example)"@en ;
+    evt:participant ex:beleg ;
+    evt:occursAt ex:doriath ;
+    evt:usesItem ex:messageToMorwen ;
+    evt:hasTimeExtent ex:tMessage .
+
+ex:councilAtMenegroth a evt:MeetingEvent ;
+    rdfs:label "Council at Menegroth"@en ;
+    evt:participant ex:thingol, ex:beleg ;
+    evt:occursAt ex:menegroth ;
+    evt:hasTimeExtent ex:tCouncilMenegroth ;
+    evt:meetsEvent ex:skirmishInBrethil .
+
+ex:skirmishInBrethil a evt:BattleEvent ;
+    rdfs:label "Skirmish in Brethil"@en ;
+    evt:participant ex:turin, ex:beleg ;
+    evt:occursAt ex:brethil ;
+    evt:hasTimeExtent ex:tBattleBrethil ;
+    evt:metByEvent ex:councilAtMenegroth ;
+    evt:containsEvent ex:ambushAtCabed .
+
+ex:ambushAtCabed a evt:ConflictEvent ;
+    rdfs:label "Ambush at Cabed-en-Aras"@en ;
+    evt:participant ex:turin, ex:glaurung ;
+    evt:occursAt ex:cabedEnAras ;
+    evt:hasTimeExtent ex:tAmbushAtCabed ;
+    evt:duringEvent ex:skirmishInBrethil .
+
+ex:councilAtNargothrond a evt:MeetingEvent ;
+    rdfs:label "Council at Nargothrond"@en ;
+    evt:participant ex:turin ;
+    evt:occursAt ex:nargothrond ;
+    evt:hasTimeExtent ex:tCouncilNargothrond ;
+    evt:subEventOf ex:ruleAtNargothrond .
+
+ex:ruleAtNargothrond evt:hasSubEvent ex:councilAtNargothrond .
+
+ex:meetingInDoriath a evt:MeetingEvent ;
+    rdfs:label "Meeting in Doriath (overlap example)"@en ;
+    evt:participant ex:turin ;
+    evt:occursAt ex:doriath ;
+    evt:hasTimeExtent ex:tInDoriathOverlap ;
+    evt:overlapsEvent ex:meetingInNargothrond .
+
+ex:meetingInNargothrond a evt:MeetingEvent ;
+    rdfs:label "Meeting in Nargothrond (overlap example)"@en ;
+    evt:participant ex:turin ;
+    evt:occursAt ex:nargothrond ;
+    evt:hasTimeExtent ex:tInNargothrondOverlap ;
+    evt:overlappedByEvent ex:meetingInDoriath .
+
+### Plot layer
+ex:narn a plt:Story ;
+    rdfs:label "Narn i Chîn Húrin"@en ;
+    plt:beginsWithEvent ex:birthOfTurin ;
+    plt:endsWithEvent ex:deathOfTurin ;
+    plt:hasClimaxEvent ex:slayingOfGlaurung ;
+    plt:hasNarrativePart ex:arcExile, ex:arcDownfall, ex:endingScene, ex:sceneArrival, ex:turningPointNargothrond, ex:revelationAfterSlaying ;
+    plt:hasEndingScene ex:endingScene .
+
+ex:arcExile a plt:PlotArc ;
+    rdfs:label "Exile arc"@en ;
+    plt:aboutEvent ex:journeyToDoriath, ex:residenceInDoriath ;
+    plt:hasNarrativePart ex:sceneArrival .
+
+ex:arcDownfall a plt:PlotArc ;
+    rdfs:label "Downfall arc"@en ;
+    plt:aboutEvent ex:ruleAtNargothrond, ex:slayingOfGlaurung ;
+    plt:hasNarrativePart ex:turningPointNargothrond, ex:revelationAfterSlaying .
+
+ex:sceneArrival a plt:Scene, plt:NarrativeUnit ;
+    rdfs:label "Arrival scene (example)"@en ;
+    plt:aboutEvent ex:journeyToDoriath ;
+    plt:isNarrativePartOf ex:arcExile .
+
+ex:turningPointNargothrond a plt:TurningPoint ;
+    rdfs:label "Turning point at Nargothrond (example)"@en ;
+    plt:aboutEvent ex:ruleAtNargothrond ;
+    plt:isNarrativePartOf ex:arcDownfall .
+
+ex:revelationAfterSlaying a plt:RevelationScene ;
+    rdfs:label "Revelation scene (example)"@en ;
+    plt:aboutEvent ex:slayingOfGlaurung ;
+    plt:isNarrativePartOf ex:arcDownfall .
+
+ex:endingScene a plt:EndingScene ;
+    rdfs:label "Final scene"@en ;
+    plt:aboutEvent ex:deathOfTurin ;
+    plt:concludesStory ex:narn .

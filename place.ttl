@@ -1,0 +1,85 @@
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pl: <https://w3id.org/storyplot/place#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sp: <https://w3id.org/storyplot/space#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+pl: a owl:Ontology ;
+    rdfs:label "Story plot place module"@en ;
+    rdfs:comment "A small place taxonomy for modelling story settings, organised independently from any single story world."@en ;
+    dct:title "Story plot place module"@en ;
+    dct:created "2026-04-01"^^xsd:date ;
+    dct:creator az:me ;
+    owl:imports <./space.ttl> .
+
+pl:Place a owl:Class ;
+    rdfs:subClassOf sp:PlaceRegion ;
+    rdfs:label "place"@en ;
+    rdfs:comment "Any named or conceptually delimited place in a story world."@en .
+
+pl:AdministrativePlace a owl:Class ;
+    rdfs:subClassOf pl:Place ;
+    rdfs:label "administrative place"@en ;
+    rdfs:comment "A place primarily delimited by polity, realm, jurisdiction or named territory."@en .
+
+pl:NaturalPlace a owl:Class ;
+    rdfs:subClassOf pl:Place ;
+    owl:disjointWith pl:BuiltPlace ;
+    rdfs:label "natural place"@en ;
+    rdfs:comment "A place primarily characterised by natural geography."@en .
+
+pl:BuiltPlace a owl:Class ;
+    rdfs:subClassOf pl:Place ;
+    owl:disjointWith pl:NaturalPlace ;
+    rdfs:label "built place"@en ;
+    rdfs:comment "A place primarily characterised by built structures."@en .
+
+pl:Settlement a owl:Class ;
+    rdfs:subClassOf pl:BuiltPlace ;
+    rdfs:label "settlement"@en ;
+    rdfs:comment "A city, village, town or inhabited settlement."@en .
+
+pl:Stronghold a owl:Class ;
+    rdfs:subClassOf pl:BuiltPlace ;
+    rdfs:label "stronghold"@en ;
+    rdfs:comment "A defensible built place such as a fortress, city of refuge or hidden hall."@en .
+
+pl:Realm a owl:Class ;
+    rdfs:subClassOf pl:AdministrativePlace ;
+    rdfs:label "realm"@en ;
+    rdfs:comment "A politically or culturally recognised territory."@en .
+
+pl:Forest a owl:Class ;
+    rdfs:subClassOf pl:NaturalPlace ;
+    rdfs:label "forest"@en ;
+    rdfs:comment "A wooded area or region dominated by trees."@en .
+
+pl:River a owl:Class ;
+    rdfs:subClassOf pl:NaturalPlace ;
+    rdfs:label "river"@en ;
+    rdfs:comment "A named watercourse relevant to the plot."@en .
+
+pl:Crossing a owl:Class ;
+    rdfs:subClassOf pl:NaturalPlace ;
+    rdfs:label "crossing"@en ;
+    rdfs:comment "A pass, ford, ravine crossing or similarly localised transit point."@en .
+
+pl:Borderland a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty sp:adjacentTo ;
+        owl:someValuesFrom pl:Place
+    ] ;
+    rdfs:label "borderland"@en ;
+    rdfs:comment "A place that stands in a direct adjacency relation with another place."@en .
+
+pl:NestedPlace a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty sp:subplaceOf ;
+        owl:someValuesFrom pl:Place
+    ] ;
+    rdfs:label "nested place"@en ;
+    rdfs:comment "A place known to be included in another place."@en .

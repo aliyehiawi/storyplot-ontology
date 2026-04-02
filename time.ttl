@@ -1,0 +1,98 @@
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix tp: <https://w3id.org/storyplot/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+tp: a owl:Ontology ;
+    rdfs:label "Story plot time module"@en ;
+    rdfs:comment "A thin wrapper over OWL-Time for temporal reasoning on plot events, keeping the event ontology compact while aligning it with Allen-style interval relations."@en ;
+    dct:title "Story plot time module"@en ;
+    dct:created "2026-04-01"^^xsd:date ;
+    dct:creator az:me ;
+    owl:imports <http://www.w3.org/2006/time> .
+
+tp:TemporalInterval a owl:Class ;
+    owl:equivalentClass time:ProperInterval ;
+    rdfs:label "temporal interval"@en ;
+    rdfs:comment "A proper interval used as the temporal extent of plot events."@en .
+
+tp:before a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:equivalentProperty time:intervalBefore ;
+    owl:inverseOf tp:after ;
+    rdfs:label "before"@en ;
+    rdfs:comment "Allen-style strict precedence relation between intervals."@en .
+
+tp:after a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:equivalentProperty time:intervalAfter ;
+    owl:inverseOf tp:before ;
+    rdfs:label "after"@en ;
+    rdfs:comment "Inverse of before."@en .
+
+tp:meets a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalMeets ;
+    owl:inverseOf tp:metBy ;
+    rdfs:label "meets"@en ;
+    rdfs:comment "The first interval ends where the second begins."@en .
+
+tp:metBy a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalMetBy ;
+    owl:inverseOf tp:meets ;
+    rdfs:label "met by"@en ;
+    rdfs:comment "Inverse of meets."@en .
+
+tp:overlaps a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalOverlaps ;
+    owl:inverseOf tp:overlappedBy ;
+    rdfs:label "overlaps"@en ;
+    rdfs:comment "The first interval starts before the second and ends inside it."@en .
+
+tp:overlappedBy a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalOverlappedBy ;
+    owl:inverseOf tp:overlaps ;
+    rdfs:label "overlapped by"@en ;
+    rdfs:comment "Inverse of overlaps."@en .
+
+tp:during a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalDuring ;
+    owl:inverseOf tp:contains ;
+    rdfs:label "during"@en ;
+    rdfs:comment "The first interval is strictly contained in the second."@en .
+
+tp:contains a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalContains ;
+    owl:inverseOf tp:during ;
+    rdfs:label "contains"@en ;
+    rdfs:comment "Inverse of during."@en .
+
+tp:starts a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalStarts ;
+    owl:inverseOf tp:startedBy ;
+    rdfs:label "starts"@en ;
+    rdfs:comment "The first interval starts with the second and ends earlier."@en .
+
+tp:startedBy a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalStartedBy ;
+    owl:inverseOf tp:starts ;
+    rdfs:label "started by"@en ;
+    rdfs:comment "Inverse of starts."@en .
+
+tp:finishes a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalFinishes ;
+    owl:inverseOf tp:finishedBy ;
+    rdfs:label "finishes"@en ;
+    rdfs:comment "The first interval ends with the second and begins later."@en .
+
+tp:finishedBy a owl:ObjectProperty ;
+    owl:equivalentProperty time:intervalFinishedBy ;
+    owl:inverseOf tp:finishes ;
+    rdfs:label "finished by"@en ;
+    rdfs:comment "Inverse of finishes."@en .
+
+tp:simultaneousWith a owl:ObjectProperty, owl:SymmetricProperty, owl:TransitiveProperty ;
+    owl:equivalentProperty time:intervalEquals ;
+    rdfs:label "simultaneous with"@en ;
+    rdfs:comment "Two intervals with the same extent."@en .

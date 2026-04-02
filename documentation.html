@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Story Plot Ontology Documentation</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 2rem auto; line-height: 1.55; color: #222; }
+    h1,h2,h3 { color: #163a63; }
+    code, pre { background: #f4f6f8; padding: 0.15rem 0.3rem; }
+    pre { padding: 1rem; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ccd3da; padding: 0.6rem; vertical-align: top; }
+    th { background: #eef3f8; text-align: left; }
+    .small { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Story Plot Ontology Documentation</h1>
+  <p>This submission provides a modular OWL/Turtle knowledge model for describing story plots (characters, places, time, events/actions, and narrative structure). Some AI was used here to assist with finding ideas of a story to model along with using it as an expert for plot structure where i got to figure out that there should be climax and how the plot is organized and it was also used to help generate the tables(deducing data from my files and documenting them) below and format this documentation for my submission along with verifing and helping with finding gaps and missing stuff in the structure of the modules. Of course, everything generated was reviewed and verified</p>
+
+  <h2>Deliverables (files in this folder)</h2>
+  <table>
+    <tr><th>File</th><th>Type</th><th>Role</th></tr>
+    <tr><td><code>social.ttl</code></td><td>New</td><td>Social relations between characters (non-familial): alliance/hostility, guardianship/fosterage, groups, leadership.</td></tr>
+    <tr><td><code>space.ttl</code></td><td>New</td><td>Generic spatial relations aligned with RCC8: containment/subplace, adjacency, disconnection, overlap, equality of extent.</td></tr>
+    <tr><td><code>place.ttl</code></td><td>New</td><td>Place taxonomy (realm, stronghold, forest, etc.) separated from generic spatial relations.</td></tr>
+    <tr><td><code>time.ttl</code></td><td>New</td><td>Temporal interval vocabulary aligned with OWL-Time (Allen-style relations).</td></tr>
+    <tr><td><code>event.ttl</code></td><td>New</td><td>Central event/action model linking participants, places, items, and time; includes derived event-to-event temporal relations.</td></tr>
+    <tr><td><code>plot.ttl</code></td><td>New</td><td>Narrative layer: stories, scenes/arcs, turning points; links narrative units to story-world events.</td></tr>
+    <tr><td><code>story-example.ttl</code></td><td>Example data</td><td>Example instantiation (based on the Narn) demonstrating usage of the modules.</td></tr>
+    <tr><td><code>fo.ttl</code></td><td>Provided</td><td>Family relations ontology (I took it from the question unmodified).</td></tr>
+    <tr><td><code>meo.ttl</code></td><td>Provided</td><td>Middle-earth ontology for peoples/races (I took it from the question unmodified).</td></tr>
+    <tr><td><code>rcc.ttl</code></td><td>Provided</td><td>RCC8 spatial relations ontology (I took it from the question unmodified).</td></tr>
+  </table>
+
+  <h2>Namespaces / prefixes used</h2>
+  <table>
+    <tr><th>Prefix</th><th>Namespace IRI</th><th>Defined in</th></tr>
+    <tr><td><code>loc:</code></td><td><code>https://w3id.org/storyplot/social#</code></td><td><code>social.ttl</code></td></tr>
+    <tr><td><code>sp:</code></td><td><code>https://w3id.org/storyplot/space#</code></td><td><code>space.ttl</code></td></tr>
+    <tr><td><code>pl:</code></td><td><code>https://w3id.org/storyplot/place#</code></td><td><code>place.ttl</code></td></tr>
+    <tr><td><code>tp:</code></td><td><code>https://w3id.org/storyplot/time#</code></td><td><code>time.ttl</code></td></tr>
+    <tr><td><code>evt:</code></td><td><code>https://w3id.org/storyplot/event#</code></td><td><code>event.ttl</code></td></tr>
+    <tr><td><code>plt:</code></td><td><code>https://w3id.org/storyplot/plot#</code></td><td><code>plot.ttl</code></td></tr>
+    <tr><td><code>ex:</code></td><td><code>https://w3id.org/storyplot/example#</code></td><td><code>story-example.ttl</code></td></tr>
+    <tr><td><code>fo:</code></td><td><code>http://purl.org/family/</code></td><td><code>fo.ttl</code></td></tr>
+    <tr><td><code>meo:</code></td><td><code>http://purl.org/meo/</code></td><td><code>meo.ttl</code></td></tr>
+    <tr><td><code>rcc:</code></td><td><code>https://purl.org/region/rcc8/</code></td><td><code>rcc.ttl</code></td></tr>
+  </table>
+
+  <h2>Design choices (high level)</h2>
+  <h3>Characters, family, and social relations</h3>
+  <p>Character types (peoples/races) are reused from <code>meo.ttl</code> and family relations are reused from <code>fo.ttl</code>. The missing layer in the brief is social relations: <code>social.ttl</code> introduces alliances/hostility (<code>loc:allyOf</code>, <code>loc:enemyOf</code>), guardianship/fosterage (<code>loc:hasGuardian</code>, <code>loc:isFosterParentOf</code>), group membership/leadership (<code>loc:memberOf</code>, <code>loc:leaderOf</code>), and derived command relations via a property chain (<code>loc:commands</code>).</p>
+
+  <h3>Places vs. generic spatial relations</h3>
+  <p>The model separates (a) a place taxonomy in <code>place.ttl</code> from (b) generic spatial relations in <code>space.ttl</code>. The space module aligns with RCC8 and provides narrative-friendly names: <code>sp:subplaceOf</code>, <code>sp:adjacentTo</code>, <code>sp:disconnectedFrom</code>, <code>sp:overlapsPlace</code>, and <code>sp:sameExtentAs</code>.</p>
+
+  <h3>Time and event chronology</h3>
+  <p>The time module <code>time.ttl</code> aligns Allen-style interval relations with OWL-Time. Events in <code>event.ttl</code> use a time extent (<code>evt:hasTimeExtent</code>) and define derived event-to-event temporal relations with OWL property chains, including <code>evt:beforeEvent</code>, <code>evt:afterEvent</code>, <code>evt:overlapsEvent</code>, <code>evt:duringEvent</code>, <code>evt:meetsEvent</code>, and their inverses.</p>
+
+  <h3>Events vs. actions</h3>
+  <p>Actions are modelled as a subclass of events (<code>evt:Action</code> <em>subclass of</em> <code>evt:Event</code>) with at least one agent (<code>evt:hasAgent</code>). This keeps a single event-centric view while enabling more precise modelling where agency matters (e.g., travel, killing).</p>
+
+  <h3>Plot structure</h3>
+  <p>The narrative layer (<code>plot.ttl</code>) distinguishes narration from chronology: a <code>plt:Story</code> is composed of narrative units (<code>plt:NarrativeUnit</code>) such as <code>plt:PlotArc</code> and <code>plt:Scene</code>, which are linked to story-world events via <code>plt:aboutEvent</code>.</p>
+
+  <h2>Vocabulary reference (complete)</h2>
+  <p class="small">All terms defined in the new modules (<code>social.ttl</code>, <code>space.ttl</code>, <code>place.ttl</code>, <code>time.ttl</code>, <code>event.ttl</code>, <code>plot.ttl</code>) are listed below with their labels and comments. These labels/comments are also present as <code>rdfs:label</code> and <code>rdfs:comment</code> annotations in the Turtle files.</p>
+
+  <h3>Social module (<code>social.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>loc:SocialGroup</code></td><td>social group</td><td>A group, court, army, fellowship, household or other social collective that characters may join or lead.</td><td></td></tr>
+    <tr><td><code>loc:Role</code></td><td>role</td><td>A social or institutional role played by a character in relation to a group or another character.</td><td></td></tr>
+    <tr><td><code>loc:Retainer</code></td><td>retainer</td><td>A character that serves another one.</td><td>Equivalent to <code>∃ loc:serves . owl:Thing</code></td></tr>
+    <tr><td><code>loc:Ward</code></td><td>ward</td><td>A character placed under the care or protection of another one.</td><td>Equivalent to <code>∃ loc:hasGuardian . owl:Thing</code></td></tr>
+    <tr><td><code>loc:HostilePairMember</code></td><td>member of a hostile relation</td><td>A character who is in an enemy relation with another character.</td><td>Equivalent to <code>∃ loc:enemyOf . owl:Thing</code></td></tr>
+  </table>
+
+  <h4>Object properties</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Characteristics / notes</th></tr>
+    <tr><td><code>loc:serves</code></td><td>serves</td><td>Relates a servant, follower, vassal or retainer to the one they serve.</td><td>Inverse: <code>loc:isServedBy</code>; equivalent to <code>meo:served</code></td></tr>
+    <tr><td><code>loc:isServedBy</code></td><td>is served by</td><td>Inverse of serves.</td><td>Inverse: <code>loc:serves</code></td></tr>
+    <tr><td><code>loc:allyOf</code></td><td>ally of</td><td>A symmetric social relation of cooperation, loyalty or shared cause.</td><td>Symmetric; disjoint with <code>loc:enemyOf</code></td></tr>
+    <tr><td><code>loc:enemyOf</code></td><td>enemy of</td><td>A symmetric hostile relation between two characters or groups.</td><td>Symmetric, irreflexive; disjoint with <code>loc:allyOf</code></td></tr>
+    <tr><td><code>loc:hasGuardian</code></td><td>has guardian</td><td>Relates a ward to the person who protects or raises them.</td><td>Inverse: <code>loc:isGuardianOf</code></td></tr>
+    <tr><td><code>loc:isGuardianOf</code></td><td>is guardian of</td><td>Relates a guardian to the one they protect or raise.</td><td>Inverse: <code>loc:hasGuardian</code></td></tr>
+    <tr><td><code>loc:isFosterParentOf</code></td><td>is foster parent of</td><td>Relates a foster parent to the foster child they raise.</td><td>Subproperty of <code>loc:isGuardianOf</code>; inverse: <code>loc:hasFosterParent</code></td></tr>
+    <tr><td><code>loc:hasFosterParent</code></td><td>has foster parent</td><td>Relates a foster child to their foster parent.</td><td>Subproperty of <code>loc:hasGuardian</code>; inverse: <code>loc:isFosterParentOf</code></td></tr>
+    <tr><td><code>loc:memberOf</code></td><td>member of</td><td>Relates a character to the social group they belong to.</td><td>Inverse: <code>loc:hasMember</code>; range: <code>loc:SocialGroup</code></td></tr>
+    <tr><td><code>loc:hasMember</code></td><td>has member</td><td>Relates a social group to one of its members.</td><td>Inverse: <code>loc:memberOf</code>; domain: <code>loc:SocialGroup</code></td></tr>
+    <tr><td><code>loc:leaderOf</code></td><td>leader of</td><td>Relates a character to a group they lead.</td><td>Inverse: <code>loc:hasLeader</code>; range: <code>loc:SocialGroup</code></td></tr>
+    <tr><td><code>loc:hasLeader</code></td><td>has leader</td><td>Relates a group to its leader.</td><td>Inverse: <code>loc:leaderOf</code>; domain: <code>loc:SocialGroup</code></td></tr>
+    <tr><td><code>loc:commands</code></td><td>commands</td><td>A derived relation between a leader and a member of a group they lead.</td><td>Property chain: <code>loc:leaderOf o loc:hasMember</code></td></tr>
+    <tr><td><code>loc:companionOf</code></td><td>companion of</td><td>A symmetric relation between characters who journey or act together.</td><td>Symmetric</td></tr>
+    <tr><td><code>loc:isCourtOf</code></td><td>is court of</td><td>Relates a royal or noble court group to the ruler whose court it is.</td><td>Inverse: <code>loc:hasCourt</code>; domain: <code>loc:SocialGroup</code></td></tr>
+    <tr><td><code>loc:hasCourt</code></td><td>has court</td><td>Relates a ruler to their court as a social group.</td><td>Inverse: <code>loc:isCourtOf</code>; range: <code>loc:SocialGroup</code></td></tr>
+  </table>
+
+  <h3>Space module (<code>space.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>sp:PlaceRegion</code></td><td>place region</td><td>A region interpreted as a place relevant for a story world.</td><td>Equivalent to <code>rcc:Region</code></td></tr>
+  </table>
+
+  <h4>Object properties</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Characteristics / notes</th></tr>
+    <tr><td><code>sp:subplaceOf</code></td><td>subplace of</td><td>A generic proper inclusion relation between places, used for settlements in realms, rooms in halls, clearings in forests, and similar containment patterns.</td><td>Transitive; inverse: <code>sp:containsPlace</code>; subproperty of <code>rcc:ntpp</code></td></tr>
+    <tr><td><code>sp:containsPlace</code></td><td>contains place</td><td>Inverse of subplaceOf.</td><td>Transitive; inverse: <code>sp:subplaceOf</code>; subproperty of <code>rcc:ntppi</code></td></tr>
+    <tr><td><code>sp:borderSubplaceOf</code></td><td>border subplace of</td><td>A place included in another one while touching its boundary.</td><td>Inverse: <code>sp:hasBorderSubplace</code>; subproperty of <code>rcc:tpp</code></td></tr>
+    <tr><td><code>sp:hasBorderSubplace</code></td><td>has border subplace</td><td>Inverse of borderSubplaceOf.</td><td>Inverse: <code>sp:borderSubplaceOf</code>; subproperty of <code>rcc:tppi</code></td></tr>
+    <tr><td><code>sp:adjacentTo</code></td><td>adjacent to</td><td>Two places that touch at the boundary without overlapping interiors.</td><td>Symmetric; equivalent to <code>rcc:ec</code></td></tr>
+    <tr><td><code>sp:overlapsPlace</code></td><td>overlaps place</td><td>Two places that partially overlap.</td><td>Symmetric; equivalent to <code>rcc:po</code></td></tr>
+    <tr><td><code>sp:sameExtentAs</code></td><td>same extent as</td><td>Two place descriptions that denote the same region.</td><td>Symmetric, transitive; equivalent to <code>rcc:eq</code></td></tr>
+    <tr><td><code>sp:disconnectedFrom</code></td><td>disconnected from</td><td>Two places that are spatially disconnected.</td><td>Symmetric, irreflexive; equivalent to <code>rcc:dc</code></td></tr>
+  </table>
+
+  <h3>Place module (<code>place.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>pl:Place</code></td><td>place</td><td>Any named or conceptually delimited place in a story world.</td><td>Subclass of <code>sp:PlaceRegion</code></td></tr>
+    <tr><td><code>pl:AdministrativePlace</code></td><td>administrative place</td><td>A place primarily delimited by polity, realm, jurisdiction or named territory.</td><td>Subclass of <code>pl:Place</code></td></tr>
+    <tr><td><code>pl:NaturalPlace</code></td><td>natural place</td><td>A place primarily characterised by natural geography.</td><td>Subclass of <code>pl:Place</code>; disjoint with <code>pl:BuiltPlace</code></td></tr>
+    <tr><td><code>pl:BuiltPlace</code></td><td>built place</td><td>A place primarily characterised by built structures.</td><td>Subclass of <code>pl:Place</code>; disjoint with <code>pl:NaturalPlace</code></td></tr>
+    <tr><td><code>pl:Settlement</code></td><td>settlement</td><td>A city, village, town or inhabited settlement.</td><td>Subclass of <code>pl:BuiltPlace</code></td></tr>
+    <tr><td><code>pl:Stronghold</code></td><td>stronghold</td><td>A defensible built place such as a fortress, city of refuge or hidden hall.</td><td>Subclass of <code>pl:BuiltPlace</code></td></tr>
+    <tr><td><code>pl:Realm</code></td><td>realm</td><td>A politically or culturally recognised territory.</td><td>Subclass of <code>pl:AdministrativePlace</code></td></tr>
+    <tr><td><code>pl:Forest</code></td><td>forest</td><td>A wooded area or region dominated by trees.</td><td>Subclass of <code>pl:NaturalPlace</code></td></tr>
+    <tr><td><code>pl:River</code></td><td>river</td><td>A named watercourse relevant to the plot.</td><td>Subclass of <code>pl:NaturalPlace</code></td></tr>
+    <tr><td><code>pl:Crossing</code></td><td>crossing</td><td>A pass, ford, ravine crossing or similarly localised transit point.</td><td>Subclass of <code>pl:NaturalPlace</code></td></tr>
+    <tr><td><code>pl:Borderland</code></td><td>borderland</td><td>A place that stands in a direct adjacency relation with another place.</td><td>Equivalent to <code>∃ sp:adjacentTo . pl:Place</code></td></tr>
+    <tr><td><code>pl:NestedPlace</code></td><td>nested place</td><td>A place known to be included in another place.</td><td>Equivalent to <code>∃ sp:subplaceOf . pl:Place</code></td></tr>
+  </table>
+
+  <h3>Time module (<code>time.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>tp:TemporalInterval</code></td><td>temporal interval</td><td>A proper interval used as the temporal extent of plot events.</td><td>Equivalent to <code>time:ProperInterval</code></td></tr>
+  </table>
+
+  <h4>Object properties (Allen-style interval relations)</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Characteristics / notes</th></tr>
+    <tr><td><code>tp:before</code></td><td>before</td><td>Allen-style strict precedence relation between intervals.</td><td>Transitive; inverse: <code>tp:after</code>; equivalent to <code>time:intervalBefore</code></td></tr>
+    <tr><td><code>tp:after</code></td><td>after</td><td>Inverse of before.</td><td>Transitive; inverse: <code>tp:before</code>; equivalent to <code>time:intervalAfter</code></td></tr>
+    <tr><td><code>tp:meets</code></td><td>meets</td><td>The first interval ends where the second begins.</td><td>Inverse: <code>tp:metBy</code>; equivalent to <code>time:intervalMeets</code></td></tr>
+    <tr><td><code>tp:metBy</code></td><td>met by</td><td>Inverse of meets.</td><td>Inverse: <code>tp:meets</code>; equivalent to <code>time:intervalMetBy</code></td></tr>
+    <tr><td><code>tp:overlaps</code></td><td>overlaps</td><td>The first interval starts before the second and ends inside it.</td><td>Inverse: <code>tp:overlappedBy</code>; equivalent to <code>time:intervalOverlaps</code></td></tr>
+    <tr><td><code>tp:overlappedBy</code></td><td>overlapped by</td><td>Inverse of overlaps.</td><td>Inverse: <code>tp:overlaps</code>; equivalent to <code>time:intervalOverlappedBy</code></td></tr>
+    <tr><td><code>tp:during</code></td><td>during</td><td>The first interval is strictly contained in the second.</td><td>Inverse: <code>tp:contains</code>; equivalent to <code>time:intervalDuring</code></td></tr>
+    <tr><td><code>tp:contains</code></td><td>contains</td><td>Inverse of during.</td><td>Inverse: <code>tp:during</code>; equivalent to <code>time:intervalContains</code></td></tr>
+    <tr><td><code>tp:starts</code></td><td>starts</td><td>The first interval starts with the second and ends earlier.</td><td>Inverse: <code>tp:startedBy</code>; equivalent to <code>time:intervalStarts</code></td></tr>
+    <tr><td><code>tp:startedBy</code></td><td>started by</td><td>Inverse of starts.</td><td>Inverse: <code>tp:starts</code>; equivalent to <code>time:intervalStartedBy</code></td></tr>
+    <tr><td><code>tp:finishes</code></td><td>finishes</td><td>The first interval ends with the second and begins later.</td><td>Inverse: <code>tp:finishedBy</code>; equivalent to <code>time:intervalFinishes</code></td></tr>
+    <tr><td><code>tp:finishedBy</code></td><td>finished by</td><td>Inverse of finishes.</td><td>Inverse: <code>tp:finishes</code>; equivalent to <code>time:intervalFinishedBy</code></td></tr>
+    <tr><td><code>tp:simultaneousWith</code></td><td>simultaneous with</td><td>Two intervals with the same extent.</td><td>Symmetric, transitive; equivalent to <code>time:intervalEquals</code></td></tr>
+  </table>
+
+  <h3>Event and action module (<code>event.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>evt:Item</code></td><td>item</td><td>A material object relevant to the story, such as a sword, jewel, message or token.</td><td></td></tr>
+    <tr><td><code>evt:Weapon</code></td><td>weapon</td><td>An item used to injure or kill.</td><td>Subclass of <code>evt:Item</code></td></tr>
+    <tr><td><code>evt:Event</code></td><td>event</td><td>Anything that happens in the story world and can be located in time and usually in space.</td><td>Requires <code>evt:hasTimeExtent</code> some <code>tp:TemporalInterval</code> and <code>evt:occursAt</code> some <code>pl:Place</code></td></tr>
+    <tr><td><code>evt:Action</code></td><td>action</td><td>An event viewed under an agentive perspective, with at least one acting participant.</td><td>Subclass of <code>evt:Event</code>; requires <code>evt:hasAgent</code> some <code>owl:Thing</code></td></tr>
+    <tr><td><code>evt:CompositeEvent</code></td><td>composite event</td><td>An event composed of at least one sub-event.</td><td>Equivalent to <code>∃ evt:hasSubEvent . evt:Event</code></td></tr>
+    <tr><td><code>evt:BirthEvent</code></td><td>birth event</td><td>An event marking the birth of a character.</td><td><code>evt:hasChild</code> exactly 1</td></tr>
+    <tr><td><code>evt:MarriageEvent</code></td><td>marriage event</td><td>An event in which at least two spouses are joined in marriage.</td><td><code>evt:participant</code> min 2</td></tr>
+    <tr><td><code>evt:TravelEvent</code></td><td>travel event</td><td>A movement of one or more characters from an origin place to a destination place.</td><td>Subclass of <code>evt:Action</code>; <code>evt:hasOrigin</code> exactly 1; <code>evt:hasDestination</code> exactly 1</td></tr>
+    <tr><td><code>evt:ConflictEvent</code></td><td>conflict event</td><td>A hostile confrontation between at least two participants.</td><td><code>evt:participant</code> min 2</td></tr>
+    <tr><td><code>evt:BattleEvent</code></td><td>battle event</td><td>A battle, assault or armed confrontation.</td><td>Subclass of <code>evt:ConflictEvent</code></td></tr>
+    <tr><td><code>evt:DeathEvent</code></td><td>death event</td><td>An event marking the death of a character.</td><td><code>evt:hasDeceased</code> exactly 1</td></tr>
+    <tr><td><code>evt:KillingEvent</code></td><td>killing event</td><td>A death event described as an intentional action by an agent against a victim.</td><td>Subclass of <code>evt:Action</code> and <code>evt:DeathEvent</code>; requires <code>evt:hasPatient</code> some <code>owl:Thing</code></td></tr>
+    <tr><td><code>evt:MeetingEvent</code></td><td>meeting event</td><td>An encounter or council where characters meet.</td><td>Subclass of <code>evt:Event</code></td></tr>
+    <tr><td><code>evt:ResidenceEvent</code></td><td>residence event</td><td>An extended stay of a character at a place.</td><td>Subclass of <code>evt:Event</code></td></tr>
+  </table>
+
+  <h4>Object properties</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Characteristics / notes</th></tr>
+    <tr><td><code>evt:participant</code></td><td>participant</td><td>Relates an event to an involved character or entity.</td><td>Domain: <code>evt:Event</code></td></tr>
+    <tr><td><code>evt:hasAgent</code></td><td>has agent</td><td>The actor who intentionally performs an action.</td><td>Subproperty of <code>evt:participant</code>; domain: <code>evt:Action</code></td></tr>
+    <tr><td><code>evt:hasPatient</code></td><td>has patient</td><td>The participant affected by an action.</td><td>Subproperty of <code>evt:participant</code>; domain: <code>evt:Action</code></td></tr>
+    <tr><td><code>evt:hasChild</code></td><td>has child</td><td>The newborn in a birth event.</td><td>Subproperty of <code>evt:participant</code>; domain: <code>evt:BirthEvent</code></td></tr>
+    <tr><td><code>evt:hasParent</code></td><td>has parent</td><td>A parent involved in a birth event.</td><td>Subproperty of <code>evt:participant</code>; domain: <code>evt:BirthEvent</code></td></tr>
+    <tr><td><code>evt:hasDeceased</code></td><td>has deceased</td><td>The character whose death is described by a death event.</td><td>Subproperty of <code>evt:participant</code>; domain: <code>evt:DeathEvent</code></td></tr>
+    <tr><td><code>evt:occursAt</code></td><td>occurs at</td><td>The place where an event occurs.</td><td>Domain: <code>evt:Event</code>; range: <code>pl:Place</code></td></tr>
+    <tr><td><code>evt:hasOrigin</code></td><td>has origin</td><td>Origin place of a travel event.</td><td>Domain: <code>evt:TravelEvent</code>; range: <code>pl:Place</code></td></tr>
+    <tr><td><code>evt:hasDestination</code></td><td>has destination</td><td>Destination place of a travel event.</td><td>Domain: <code>evt:TravelEvent</code>; range: <code>pl:Place</code></td></tr>
+    <tr><td><code>evt:usesItem</code></td><td>uses item</td><td>Relates an event or action to an item used in it.</td><td>Inverse: <code>evt:isUsedIn</code>; range: <code>evt:Item</code></td></tr>
+    <tr><td><code>evt:isUsedIn</code></td><td>is used in</td><td>Inverse of usesItem.</td><td>Inverse: <code>evt:usesItem</code>; domain: <code>evt:Item</code></td></tr>
+    <tr><td><code>evt:hasSubEvent</code></td><td>has sub-event</td><td>Relates a complex event to one of its constituent events.</td><td>Transitive; inverse: <code>evt:subEventOf</code></td></tr>
+    <tr><td><code>evt:subEventOf</code></td><td>sub-event of</td><td>Inverse of hasSubEvent.</td><td>Transitive; inverse: <code>evt:hasSubEvent</code></td></tr>
+    <tr><td><code>evt:hasTimeExtent</code></td><td>has time extent</td><td>Relates an event to the interval during which it occurs.</td><td>Domain: <code>evt:Event</code>; range: <code>tp:TemporalInterval</code></td></tr>
+  </table>
+
+  <h4>Derived event-to-event temporal relations (property chains)</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Notes</th></tr>
+    <tr><td><code>evt:beforeEvent</code></td><td>before event</td><td>Derived precedence relation between events based on their time intervals.</td><td>Transitive; inverse: <code>evt:afterEvent</code></td></tr>
+    <tr><td><code>evt:afterEvent</code></td><td>after event</td><td>Inverse of beforeEvent.</td><td>Transitive; inverse: <code>evt:beforeEvent</code></td></tr>
+    <tr><td><code>evt:meetsEvent</code></td><td>meets event</td><td>Derived event relation based on interval meeting.</td><td>Inverse: <code>evt:metByEvent</code></td></tr>
+    <tr><td><code>evt:metByEvent</code></td><td>met by event</td><td>Inverse of meetsEvent.</td><td>Inverse: <code>evt:meetsEvent</code></td></tr>
+    <tr><td><code>evt:overlapsEvent</code></td><td>overlaps event</td><td>Derived event relation based on interval overlap.</td><td>Inverse: <code>evt:overlappedByEvent</code></td></tr>
+    <tr><td><code>evt:overlappedByEvent</code></td><td>overlapped by event</td><td>Inverse of overlapsEvent.</td><td>Inverse: <code>evt:overlapsEvent</code></td></tr>
+    <tr><td><code>evt:duringEvent</code></td><td>during event</td><td>Derived relation saying one event happens temporally inside another one.</td><td>Inverse: <code>evt:containsEvent</code></td></tr>
+    <tr><td><code>evt:containsEvent</code></td><td>contains event</td><td>Inverse of duringEvent.</td><td>Inverse: <code>evt:duringEvent</code></td></tr>
+  </table>
+
+  <h3>Plot / narrative module (<code>plot.ttl</code>)</h3>
+  <h4>Classes</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Axioms / notes</th></tr>
+    <tr><td><code>plt:Story</code></td><td>story</td><td>A narratively delimited story or tale.</td><td></td></tr>
+    <tr><td><code>plt:NarrativeUnit</code></td><td>narrative unit</td><td>A chapter, scene, section or other textual unit used to tell a story.</td><td></td></tr>
+    <tr><td><code>plt:Scene</code></td><td>scene</td><td>A narrative unit centred on one or more events.</td><td>Subclass of <code>plt:NarrativeUnit</code>; requires <code>plt:aboutEvent</code> some <code>evt:Event</code></td></tr>
+    <tr><td><code>plt:PlotArc</code></td><td>plot arc</td><td>A larger narrative unit grouping scenes and events around a thematic or causal thread.</td><td>Subclass of <code>plt:NarrativeUnit</code></td></tr>
+    <tr><td><code>plt:TurningPoint</code></td><td>turning point</td><td>A scene that significantly redirects the plot.</td><td>Subclass of <code>plt:Scene</code></td></tr>
+    <tr><td><code>plt:RevelationScene</code></td><td>revelation scene</td><td>A turning point centred on the disclosure of hidden information.</td><td>Subclass of <code>plt:TurningPoint</code></td></tr>
+    <tr><td><code>plt:EndingScene</code></td><td>ending scene</td><td>A scene that concludes a story.</td><td>Subclass of <code>plt:Scene</code>; equivalent to <code>∃ plt:concludesStory . plt:Story</code></td></tr>
+  </table>
+
+  <h4>Object properties</h4>
+  <table>
+    <tr><th>Term</th><th>Label</th><th>Description</th><th>Characteristics / notes</th></tr>
+    <tr><td><code>plt:hasNarrativePart</code></td><td>has narrative part</td><td>Relates a story or narrative unit to one of its parts.</td><td>Transitive; inverse: <code>plt:isNarrativePartOf</code></td></tr>
+    <tr><td><code>plt:isNarrativePartOf</code></td><td>is narrative part of</td><td>Inverse of hasNarrativePart.</td><td>Transitive; inverse: <code>plt:hasNarrativePart</code></td></tr>
+    <tr><td><code>plt:aboutEvent</code></td><td>about event</td><td>Relates a narrative unit to the event it narrates.</td><td>Domain: <code>plt:NarrativeUnit</code>; range: <code>evt:Event</code></td></tr>
+    <tr><td><code>plt:beginsWithEvent</code></td><td>begins with event</td><td>The event with which a story begins.</td><td>Domain: <code>plt:Story</code>; range: <code>evt:Event</code></td></tr>
+    <tr><td><code>plt:endsWithEvent</code></td><td>ends with event</td><td>The event with which a story ends.</td><td>Domain: <code>plt:Story</code>; range: <code>evt:Event</code></td></tr>
+    <tr><td><code>plt:hasClimaxEvent</code></td><td>has climax event</td><td>The central climactic event of a story or plot arc.</td><td>Range: <code>evt:Event</code></td></tr>
+    <tr><td><code>plt:concludesStory</code></td><td>concludes story</td><td>Relates a scene to the story it concludes.</td><td>Inverse: <code>plt:hasEndingScene</code></td></tr>
+    <tr><td><code>plt:hasEndingScene</code></td><td>has ending scene</td><td>Relates a story to its ending scene.</td><td>Inverse: <code>plt:concludesStory</code></td></tr>
+  </table>
+
+  <h2>Coverage of the competency questions (traceability)</h2>
+  <table>
+    <tr><th>Competency question</th><th>Terms used</th><th>Notes</th></tr>
+    <tr>
+      <td>Who is parent of X? married to X? relative to X?</td>
+      <td><code>fo:isAParentOf</code>, <code>fo:isAChildOf</code>, <code>fo:isMarriedTo</code>, <code>fo:isAnAncestorOf</code></td>
+      <td>Family relations are reused from <code>fo.ttl</code>.</td>
+    </tr>
+    <tr>
+      <td>Where did character X go during the story?</td>
+      <td><code>evt:TravelEvent</code>, <code>evt:hasAgent</code>, <code>evt:hasOrigin</code>, <code>evt:hasDestination</code></td>
+      <td>Travel is modelled as an action.</td>
+    </tr>
+    <tr>
+      <td>Who was involved in event E?</td>
+      <td><code>evt:participant</code> (and subproperties like <code>evt:hasAgent</code>)</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Did event E1 happen before event E2?</td>
+      <td><code>evt:beforeEvent</code> and/or <code>tp:before</code></td>
+      <td><code>evt:beforeEvent</code> is defined by a property chain over time intervals.</td>
+    </tr>
+    <tr>
+      <td>Where did event E occur?</td>
+      <td><code>evt:occursAt</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Is it possible to be in location L1 and L2 at the same time?</td>
+      <td><code>sp:disconnectedFrom</code>, <code>evt:occursAt</code>, <code>evt:hasTimeExtent</code>, <code>tp:overlaps</code></td>
+      <td>This is typically detected by querying for a character participating in overlapping events located in disconnected places.</td>
+    </tr>
+    <tr>
+      <td>What event ends story S?</td>
+      <td><code>plt:endsWithEvent</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>What item was used as part of event E (or action A)?</td>
+      <td><code>evt:usesItem</code></td>
+      <td></td>
+    </tr>
+
+    <tr>
+      <td>Who commands whom in a social group/court (derived from leadership + membership)?</td>
+      <td><code>loc:commands</code>, <code>loc:leaderOf</code>, <code>loc:hasMember</code></td>
+      <td><code>loc:commands</code> is derived via a property chain (<code>loc:leaderOf o loc:hasMember</code>).</td>
+    </tr>
+    <tr>
+      <td>Which characters are wards/retainers (classifiable from guardianship/serves relations)?</td>
+      <td><code>loc:Ward</code>, <code>loc:Retainer</code>, <code>loc:hasGuardian</code>, <code>loc:serves</code></td>
+      <td><code>loc:Ward</code> and <code>loc:Retainer</code> are defined using equivalent class restrictions (supports inference).</td>
+    </tr>
+    <tr>
+      <td>What are the turning points / revelation scenes of story S, and which world events do they narrate (incl. the climax)?</td>
+      <td><code>plt:TurningPoint</code>, <code>plt:RevelationScene</code>, <code>plt:aboutEvent</code>, <code>plt:hasClimaxEvent</code></td>
+      <td>Highlights the separate narrative layer (<code>plt:</code>) linked to story-world events (<code>evt:</code>).</td>
+    </tr>
+  </table>
+
+  <h2>Example instantiation</h2>
+  <p>The file <code>story-example.ttl</code> provides example data based on the <em>Narn</em> (Children of Húrin). It instantiates characters (via <code>meo:</code> and <code>fo:</code>), places (<code>pl:</code> and <code>sp:</code>), time intervals (<code>tp:</code>), events/actions (<code>evt:</code>), and a narrative structure (<code>plt:</code>).</p>
+
+  <h2>Examples of usage (from <code>story-example.ttl</code>)</h2>
+  <p class="small">Below are representative example triples showing how the ontology terms are used in the instance file.</p>
+
+  <h3>Social relations + derived command relation</h3>
+  <pre>ex:turin loc:hasGuardian ex:thingol .
+ex:beleg loc:serves ex:thingol .
+ex:thingol loc:commands ex:turin, ex:beleg .</pre>
+
+  <h3>Plot structure linked to world events</h3>
+  <pre>ex:narn plt:hasClimaxEvent ex:slayingOfGlaurung .
+ex:revelationAfterSlaying a plt:RevelationScene ;
+    plt:aboutEvent ex:slayingOfGlaurung ;
+    plt:isNarrativePartOf ex:arcDownfall .</pre>
+
+  <h3>Travel event (origin + destination + agent + time)</h3>
+  <pre>ex:journeyToDoriath a evt:TravelEvent ;
+    evt:hasAgent ex:turin ;
+    evt:hasOrigin ex:dorLomin ;
+    evt:hasDestination ex:doriath ;
+    evt:occursAt ex:doriath ;
+    evt:hasTimeExtent ex:tJourneyDoriath .</pre>
+
+  <h3>Item usage in actions/events</h3>
+  <pre>ex:slayingOfGlaurung evt:usesItem ex:gurthang .
+ex:gurthang evt:isUsedIn ex:slayingOfGlaurung, ex:deathOfTurin .</pre>
+
+  <h3>Complex events (sub-events + event-to-event temporal relations)</h3>
+  <pre>ex:ruleAtNargothrond a evt:CompositeEvent ;
+    evt:hasSubEvent ex:councilAtNargothrond .
+ex:councilAtNargothrond evt:subEventOf ex:ruleAtNargothrond .
+ex:councilAtMenegroth evt:meetsEvent ex:skirmishInBrethil .
+ex:skirmishInBrethil evt:containsEvent ex:ambushAtCabed .
+ex:ambushAtCabed evt:duringEvent ex:skirmishInBrethil .</pre>
+
+  <h3>Place / space relations (containment, border, adjacency, same extent)</h3>
+  <pre>ex:doriath sp:containsPlace ex:menegroth ;
+    sp:hasBorderSubplace ex:westernMarchesOfDoriath ;
+    sp:adjacentTo ex:brethil .
+ex:menegroth sp:subplaceOf ex:doriath .
+ex:westernMarchesOfDoriath sp:borderSubplaceOf ex:doriath .
+ex:kingdomOfDoriath sp:sameExtentAs ex:doriath .</pre>
+
+  <h3>Allen-style relations between intervals (meets / contains / during / starts / finishes / equals)</h3>
+  <pre>ex:tCouncilMenegroth tp:meets ex:tBattleBrethil .
+ex:tBattleBrethil tp:contains ex:tAmbushAtCabed .
+ex:tAmbushAtCabed tp:during ex:tBattleBrethil .
+ex:tLongExample tp:startedBy ex:tStartPart ; tp:finishedBy ex:tEndPart .
+ex:tStartPart tp:starts ex:tLongExample .
+ex:tEndPart tp:finishes ex:tLongExample .
+ex:tSimA tp:simultaneousWith ex:tSimB .</pre>
+</body>
+</html>

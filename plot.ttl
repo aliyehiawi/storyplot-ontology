@@ -1,0 +1,102 @@
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix evt: <https://w3id.org/storyplot/event#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix plt: <https://w3id.org/storyplot/plot#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+plt: a owl:Ontology ;
+    rdfs:label "Story plot narrative module"@en ;
+    rdfs:comment "Narrative layer over story-world events. This module models stories, plot arcs, scenes and turning points, independently from the internal chronology of the world."@en ;
+    dct:title "Story plot narrative module"@en ;
+    dct:created "2026-04-01"^^xsd:date ;
+    dct:creator az:me ;
+    owl:imports <./event.ttl> .
+
+plt:Story a owl:Class ;
+    rdfs:label "story"@en ;
+    rdfs:comment "A narratively delimited story or tale."@en .
+
+plt:NarrativeUnit a owl:Class ;
+    rdfs:label "narrative unit"@en ;
+    rdfs:comment "A chapter, scene, section or other textual unit used to tell a story."@en .
+
+plt:Scene a owl:Class ;
+    rdfs:subClassOf plt:NarrativeUnit,
+        [ a owl:Restriction ; owl:onProperty plt:aboutEvent ; owl:someValuesFrom evt:Event ] ;
+    rdfs:label "scene"@en ;
+    rdfs:comment "A narrative unit centred on one or more events."@en .
+
+plt:PlotArc a owl:Class ;
+    rdfs:subClassOf plt:NarrativeUnit ;
+    rdfs:label "plot arc"@en ;
+    rdfs:comment "A larger narrative unit grouping scenes and events around a thematic or causal thread."@en .
+
+plt:TurningPoint a owl:Class ;
+    rdfs:subClassOf plt:Scene ;
+    rdfs:label "turning point"@en ;
+    rdfs:comment "A scene that significantly redirects the plot."@en .
+
+plt:RevelationScene a owl:Class ;
+    rdfs:subClassOf plt:TurningPoint ;
+    rdfs:label "revelation scene"@en ;
+    rdfs:comment "A turning point centred on the disclosure of hidden information."@en .
+
+plt:EndingScene a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty plt:concludesStory ;
+        owl:someValuesFrom plt:Story
+    ] ;
+    rdfs:subClassOf plt:Scene ;
+    rdfs:label "ending scene"@en ;
+    rdfs:comment "A scene that concludes a story."@en .
+
+plt:hasNarrativePart a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf plt:isNarrativePartOf ;
+    rdfs:label "has narrative part"@en ;
+    rdfs:comment "Relates a story or narrative unit to one of its parts."@en .
+
+plt:isNarrativePartOf a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf plt:hasNarrativePart ;
+    rdfs:label "is narrative part of"@en ;
+    rdfs:comment "Inverse of hasNarrativePart."@en .
+
+plt:aboutEvent a owl:ObjectProperty ;
+    rdfs:label "about event"@en ;
+    rdfs:comment "Relates a narrative unit to the event it narrates."@en ;
+    rdfs:domain plt:NarrativeUnit ;
+    rdfs:range evt:Event .
+
+plt:beginsWithEvent a owl:ObjectProperty ;
+    rdfs:label "begins with event"@en ;
+    rdfs:comment "The event with which a story begins."@en ;
+    rdfs:domain plt:Story ;
+    rdfs:range evt:Event .
+
+plt:endsWithEvent a owl:ObjectProperty ;
+    rdfs:label "ends with event"@en ;
+    rdfs:comment "The event with which a story ends."@en ;
+    rdfs:domain plt:Story ;
+    rdfs:range evt:Event .
+
+plt:hasClimaxEvent a owl:ObjectProperty ;
+    rdfs:label "has climax event"@en ;
+    rdfs:comment "The central climactic event of a story or plot arc."@en ;
+    rdfs:range evt:Event .
+
+plt:concludesStory a owl:ObjectProperty ;
+    owl:inverseOf plt:hasEndingScene ;
+    rdfs:label "concludes story"@en ;
+    rdfs:comment "Relates a scene to the story it concludes."@en ;
+    rdfs:domain plt:Scene ;
+    rdfs:range plt:Story .
+
+plt:hasEndingScene a owl:ObjectProperty ;
+    owl:inverseOf plt:concludesStory ;
+    rdfs:label "has ending scene"@en ;
+    rdfs:comment "Relates a story to its ending scene."@en ;
+    rdfs:domain plt:Story ;
+    rdfs:range plt:EndingScene .

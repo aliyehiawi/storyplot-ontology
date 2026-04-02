@@ -1,0 +1,10 @@
+# Virtual environment
+.venv/
+
+# Local verification helper (keep out of the repo)
+verify_ontology.py
+
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*$py.class

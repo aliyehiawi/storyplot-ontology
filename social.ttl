@@ -1,0 +1,141 @@
+@prefix az: <https://w3id.org/people/az/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix fo: <http://purl.org/family/> .
+@prefix loc: <https://w3id.org/storyplot/social#> .
+@prefix meo: <http://purl.org/meo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+loc: a owl:Ontology ;
+    rdfs:label "Story plot social relations module"@en ;
+    rdfs:comment "A compact ontology module for social relations between story characters. It extends the provided family ontology with non-familial relations that are useful in plot analysis."@en ;
+    dct:title "Story plot social relations module"@en ;
+    dct:created "2026-04-01"^^xsd:date ;
+    dct:creator az:me ;
+    owl:imports <./fo.ttl>, <./meo.ttl> .
+
+loc:SocialGroup a owl:Class ;
+    rdfs:label "social group"@en ;
+    rdfs:comment "A group, court, army, fellowship, household or other social collective that characters may join or lead."@en .
+
+loc:Role a owl:Class ;
+    rdfs:label "role"@en ;
+    rdfs:comment "A social or institutional role played by a character in relation to a group or another character."@en .
+
+loc:Retainer a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty loc:serves ;
+        owl:someValuesFrom owl:Thing
+    ] ;
+    rdfs:label "retainer"@en ;
+    rdfs:comment "A character that serves another one."@en .
+
+loc:Ward a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty loc:hasGuardian ;
+        owl:someValuesFrom owl:Thing
+    ] ;
+    rdfs:label "ward"@en ;
+    rdfs:comment "A character placed under the care or protection of another one."@en .
+
+loc:HostilePairMember a owl:Class ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty loc:enemyOf ;
+        owl:someValuesFrom owl:Thing
+    ] ;
+    rdfs:label "member of a hostile relation"@en ;
+    rdfs:comment "A character who is in an enemy relation with another character."@en .
+
+loc:serves a owl:ObjectProperty ;
+    owl:equivalentProperty meo:served ;
+    owl:inverseOf loc:isServedBy ;
+    rdfs:label "serves"@en ;
+    rdfs:comment "Relates a servant, follower, vassal or retainer to the one they serve."@en .
+
+loc:isServedBy a owl:ObjectProperty ;
+    owl:inverseOf loc:serves ;
+    rdfs:label "is served by"@en ;
+    rdfs:comment "Inverse of serves."@en .
+
+loc:allyOf a owl:ObjectProperty, owl:SymmetricProperty ;
+    owl:propertyDisjointWith loc:enemyOf ;
+    rdfs:label "ally of"@en ;
+    rdfs:comment "A symmetric social relation of cooperation, loyalty or shared cause."@en .
+
+loc:enemyOf a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ;
+    owl:propertyDisjointWith loc:allyOf ;
+    rdfs:label "enemy of"@en ;
+    rdfs:comment "A symmetric hostile relation between two characters or groups."@en .
+
+loc:hasGuardian a owl:ObjectProperty ;
+    owl:inverseOf loc:isGuardianOf ;
+    rdfs:label "has guardian"@en ;
+    rdfs:comment "Relates a ward to the person who protects or raises them."@en .
+
+loc:isGuardianOf a owl:ObjectProperty ;
+    owl:inverseOf loc:hasGuardian ;
+    rdfs:label "is guardian of"@en ;
+    rdfs:comment "Relates a guardian to the one they protect or raise."@en .
+
+loc:isFosterParentOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf loc:isGuardianOf ;
+    owl:inverseOf loc:hasFosterParent ;
+    rdfs:label "is foster parent of"@en ;
+    rdfs:comment "Relates a foster parent to the foster child they raise."@en .
+
+loc:hasFosterParent a owl:ObjectProperty ;
+    rdfs:subPropertyOf loc:hasGuardian ;
+    owl:inverseOf loc:isFosterParentOf ;
+    rdfs:label "has foster parent"@en ;
+    rdfs:comment "Relates a foster child to their foster parent."@en .
+
+loc:memberOf a owl:ObjectProperty ;
+    owl:inverseOf loc:hasMember ;
+    rdfs:label "member of"@en ;
+    rdfs:comment "Relates a character to the social group they belong to."@en ;
+    rdfs:range loc:SocialGroup .
+
+loc:hasMember a owl:ObjectProperty ;
+    owl:inverseOf loc:memberOf ;
+    rdfs:label "has member"@en ;
+    rdfs:comment "Relates a social group to one of its members."@en ;
+    rdfs:domain loc:SocialGroup .
+
+loc:leaderOf a owl:ObjectProperty ;
+    owl:inverseOf loc:hasLeader ;
+    rdfs:label "leader of"@en ;
+    rdfs:comment "Relates a character to a group they lead."@en ;
+    rdfs:range loc:SocialGroup .
+
+loc:hasLeader a owl:ObjectProperty ;
+    owl:inverseOf loc:leaderOf ;
+    rdfs:label "has leader"@en ;
+    rdfs:comment "Relates a group to its leader."@en ;
+    rdfs:domain loc:SocialGroup .
+
+loc:commands a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( loc:leaderOf loc:hasMember ) ;
+    rdfs:label "commands"@en ;
+    rdfs:comment "A derived relation between a leader and a member of a group they lead."@en .
+
+loc:companionOf a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "companion of"@en ;
+    rdfs:comment "A symmetric relation between characters who journey or act together."@en .
+
+loc:isCourtOf a owl:ObjectProperty ;
+    owl:inverseOf loc:hasCourt ;
+    rdfs:label "is court of"@en ;
+    rdfs:comment "Relates a royal or noble court group to the ruler whose court it is."@en ;
+    rdfs:domain loc:SocialGroup .
+
+loc:hasCourt a owl:ObjectProperty ;
+    owl:inverseOf loc:isCourtOf ;
+    rdfs:label "has court"@en ;
+    rdfs:comment "Relates a ruler to their court as a social group."@en ;
+    rdfs:range loc:SocialGroup .
